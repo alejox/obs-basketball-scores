@@ -29,6 +29,9 @@ Selection sync_on_update(obs_data_t *settings, LinkState &state, const Selection
 // source's settings (its update callback follows on a later tick).
 void sync_on_tick(obs_source_t *source, LinkState &state, const Selection &current, bool has_match);
 
+// The league and match the linked sources share (the replay dock follows it).
+SharedSelection &shared_selection();
+
 QLocale obs_locale();
 
 // "TODAY", "TOMORROW" or "SAT 22 NOV", in local time.

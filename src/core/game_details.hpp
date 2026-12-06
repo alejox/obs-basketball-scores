@@ -31,6 +31,7 @@ enum class PlayKind {
 
 struct Play {
 	int sequence = 0;
+	std::string id;        // the feed's play id, which the win probability points refer to
 	PlayKind kind = PlayKind::Other;
 	std::optional<TeamSide> side;
 	int period = 0;        // 1..4 (college: 1..2), 5+ overtime
@@ -61,6 +62,7 @@ struct GameDetails {
 	std::vector<Play> plays;          // in game order
 	std::vector<GameLeader> leaders;  // both teams
 	std::vector<double> win_probability; // the home team's chance after each play, 0..1; empty when none
+	std::vector<std::string> win_probability_plays; // the play id of each point (empty ids when the feed has none)
 	std::string venue, city;
 	int attendance = 0;
 };

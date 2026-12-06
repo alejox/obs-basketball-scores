@@ -18,6 +18,8 @@ constexpr qreal kW = 1000;
 const QColor kInk(12, 14, 20);
 const QColor kPanel(18, 20, 28, 235);
 const QColor kLiveRed(225, 29, 46);
+const QColor kReplayAmber(245, 165, 36);
+const QColor kReplayInk(27, 29, 36);
 
 QFont font(qreal px, int weight, qreal spacing = 0)
 {
@@ -90,20 +92,32 @@ void live_pill(QPainter &p, QPointF center, qreal h, const PanelView &v)
 {
 	p.setFont(font(h * 0.55, QFont::Bold, 0.5));
 	const qreal tw = QFontMetricsF(p.font()).horizontalAdvance(v.status);
-	const qreal dot = v.live ? h * 0.3 : 0;
-	const qreal gap = v.live ? dot * 0.8 : 0;
+	const bool dotted = v.live && !v.replay;
+	const qreal dot = dotted ? h * 0.3 : 0;
+	const qreal gap = dotted ? dot * 0.8 : 0;
 	const qreal w = tw + dot + gap + h * 0.9;
 	const QRectF pill(center.x() - w / 2, center.y() - h / 2, w, h);
-	p.fillPath(rounded(pill, h / 2), v.live ? kLiveRed : QColor(48, 52, 66));
+	p.fillPath(rounded(pill, h / 2), v.replay ? kReplayAmber : v.live ? kLiveRed : QColor(48, 52, 66));
 	const qreal x = pill.center().x() - (tw + dot + gap) / 2;
-	if (v.live) {
+	if (dotted) {
 		p.save();
 		p.setPen(Qt::NoPen);
 		p.setBrush(QColor(255, 255, 255, static_cast<int>(255 * v.blink)));
 		p.drawEllipse(QRectF(x, pill.center().y() - dot / 2, dot, dot));
 		p.restore();
 	}
-	text(p, QRectF(x + dot + gap, pill.top(), tw + 2, h), v.status, Qt::AlignVCenter | Qt::AlignLeft, Qt::white, false);
+	text(p, QRectF(x + dot + gap, pill.top(), tw + 2, h), v.status, Qt::AlignVCenter | Qt::AlignLeft,
+	     v.replay ? kReplayInk : Qt::white, false);
+}
+
+// The replay mark alone, its left edge at `left` (panels without a status pill).
+void replay_pill(QPainter &p, qreal left, qreal center_y, qreal h, const PanelView &v)
+{
+	if (!v.replay)
+		return;
+	p.setFont(font(h * 0.55, QFont::Bold, 0.5));
+	const qreal w = QFontMetricsF(p.font()).horizontalAdvance(v.status) + h * 0.9;
+	live_pill(p, QPointF(left + w / 2, center_y), h, v);
 }
 
 // Crests, names and score across the top of a panel.
@@ -522,6 +536,8 @@ void paint_shot_chart(QPainter &p, const PanelView &v)
 		text(p, r, v.no_shots, Qt::AlignCenter, Qt::white);
 	}
 	stat_strip(p, QRectF(0, 612, kW, 70), v.strip);
+	if (v.replay)
+		live_pill(p, QPointF(kW / 2.0, 30), 34, v);
 }
 
 // --- the other panels ---------------------------------------------------------
@@ -686,6 +702,7 @@ void paint_linescore(QPainter &p, const PanelView &v)
 	}
 	text(p, QRectF(body.right() - total_w - 20, 6, total_w, head_h - 6), v.total_label, Qt::AlignCenter,
 	     QColor(255, 255, 255, 190), false);
+	replay_pill(p, 24, 28, 24, v);
 	for (int side = 0; side < 2; ++side) {
 		const bool home = side == 1; // away on top, as on the scoreboard of the arena
 		const PanelTeam &team = home ? v.home : v.away;
@@ -732,10 +749,17 @@ void paint_win_probability(QPainter &p, const PanelView &v)
 	p.setPen(QPen(QColor(255, 255, 255, 50), 1, Qt::DashLine));
 	p.drawLine(QPointF(plot.left(), mid), QPointF(plot.right(), mid));
 	p.restore();
+	if (v.replay) {
+		p.setFont(font(22 * 0.55, QFont::Bold, 0.5));
+		const qreal w = QFontMetricsF(p.font()).horizontalAdvance(v.status) + 22 * 0.9;
+		replay_pill(p, body.right() - 24 - w, 23, 22, v);
+	}
 	if (!v.chance.empty()) {
 		const size_t n = v.chance.size();
+		// On replay the line stops where the game was, on the scale of the whole game.
+		const size_t span = std::max(n, v.series_span);
 		auto point = [&](size_t i) {
-			const qreal x = plot.left() + plot.width() * (n > 1 ? qreal(i) / (n - 1) : 0);
+			const qreal x = plot.left() + plot.width() * (span > 1 ? qreal(i) / qreal(span - 1) : 0);
 			return QPointF(x, plot.bottom() - plot.height() * std::clamp(v.chance[i], 0.0, 1.0));
 		};
 		// Fill above the middle in the home color, below it in the away one.
@@ -768,7 +792,7 @@ void paint_win_probability(QPainter &p, const PanelView &v)
 		for (int lead : v.lead)
 			most = std::max(most, std::abs(lead));
 		const size_t n = v.lead.size();
-		const qreal step = plot.width() / n;
+		const qreal step = plot.width() / qreal(std::max(n, v.series_span));
 		for (size_t i = 0; i < n; ++i) {
 			const int lead = v.lead[i];
 			if (lead == 0)

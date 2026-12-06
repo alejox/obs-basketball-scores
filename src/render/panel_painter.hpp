@@ -90,6 +90,9 @@ struct PanelView {
 	bool live = false;
 	double blink = 1.0; // live dot
 	double pulse = 0.0; // 0..1, the latest shot's ring
+	// A play on replay from the dock: `status` reads "REPETICIÓN · 4C 1:32" and is drawn
+	// in amber, on the panels that go back in time.
+	bool replay = false;
 
 	// For list panels, the rows the source is sized for (0: as many as there are).
 	size_t rows = 0;
@@ -121,6 +124,8 @@ struct PanelView {
 	QString chance_title;
 	std::vector<double> chance;  // home share 0..1 per play
 	std::vector<int> lead;       // home lead per scoring play, when `chance` is empty
+	// The points the whole game has (on replay, the series stops early but keeps its scale). 0: as many as there are.
+	size_t series_span = 0;
 	QString home_chance, away_chance; // "74%"
 
 	// Leaders.

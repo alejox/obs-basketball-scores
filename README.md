@@ -19,6 +19,7 @@ Plugin nativo para OBS Studio que muestra **un partido de baloncesto en vivo**: 
   - **Baloncesto · Líderes del partido**: puntos, rebotes y asistencias de cada equipo, con foto.
   - **Baloncesto · Tabla de posiciones**: la conferencia del partido, con sus dos equipos resaltados.
   - **Baloncesto · Resultados de la jornada**: los partidos del día en la liga.
+- **Dock de repeticiones** (**Ver → Paneles → Baloncesto · Repeticiones**): vuelve a cualquier jugada del partido y la Cancha de tiros la repite con el balón volando al aro, mientras el Relato, la Probabilidad de victoria y el Marcador por cuartos vuelven a ese momento con su marcador de entonces. Botones primera, anterior, repetir, siguiente y «VIVO»; línea del partido dividida en cuartos con los triples marcados (clic en un momento); filtros Todas, Canastas, Triples, Fallos y Tapones/Robos; velocidad del balón; repetición automática de cada triple y de las canastas de los últimos 2 minutos (vuelve al vivo a los 8 s); marca «REPETICIÓN · 4C 1:32» opcional; atajos de teclado en **Ajustes → Atajos**; y el botón para apoyar en Ko-fi.
 - **Fuentes conectadas**: con la casilla «Conectar con las demás fuentes de baloncesto», al cambiar el partido en una fuente cambian todas.
 - **Se actualiza solo**: al abrir OBS revisa si hay versión nueva, muestra sus novedades y la instala al reiniciar. También en **Herramientas → AC Basketball Scores: Buscar actualizaciones**.
 

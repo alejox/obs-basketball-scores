@@ -30,6 +30,7 @@ add_library(
   core/match_selection.cpp
   core/shared_selection.cpp
   core/narration.cpp
+  core/replay.cpp
   core/court.cpp
   core/standings.cpp
   core/sha256.cpp

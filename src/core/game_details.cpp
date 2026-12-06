@@ -137,6 +137,7 @@ std::optional<GameDetails> parse_summary(const std::string &body)
 		for (const json &entry : plays) {
 			Play play;
 			play.sequence = integer(entry, "sequenceNumber");
+			play.id = str(entry, "id");
 			play.text = str(entry, "text");
 			play.type = str(child(entry, "type"), "text");
 			play.kind = play_kind(entry, play.type, play.text);
@@ -196,8 +197,10 @@ std::optional<GameDetails> parse_summary(const std::string &body)
 	if (chances.is_array()) {
 		for (const json &point : chances) {
 			const json &home = child(point, "homeWinPercentage");
-			if (home.is_number())
+			if (home.is_number()) {
 				details.win_probability.push_back(home.get<double>());
+				details.win_probability_plays.push_back(str(point, "playId"));
+			}
 		}
 	}
 
